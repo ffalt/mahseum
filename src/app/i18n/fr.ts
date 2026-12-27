@@ -1,0 +1,31 @@
+import type {Translation} from './en.ts';
+
+export const fr: Translation = {
+	language: 'Langue',
+	searchPlaceholder: 'Rechercher un nom…',
+	allCollections: 'Toutes les collections',
+	allAuthors: 'Tous les auteurs',
+	allTileCounts: 'Tous les nombres de tuiles',
+	hideDuplicates: 'Masquer les doublons',
+	layoutCount: count => `${count} ${count < 2 ? 'disposition' : 'dispositions'}`,
+	unknownAuthor: 'Inconnu',
+	previousLayout: 'Disposition précédente',
+	nextLayout: 'Disposition suivante',
+	name: 'Nom',
+	by: 'Par',
+	tiles: 'Tuiles',
+	solvable: 'Résoluble',
+	solvableYes: 'oui',
+	solvableNo: 'impossible',
+	play: 'Jouer avec Mah',
+	playHint: 'ouvre ce plateau dans la version publique de Mah pour navigateur.',
+	copy: 'Copier dans le presse-papiers',
+	copied: 'Copié\u00A0!',
+	copyFailed: 'Échec de la copie',
+	copyHint: 'copie le plateau pour l\'utiliser dans les applications Mah hors ligne, p. ex. l\'application Android. Ouvrez l\'application, cliquez sur son nom (la fenêtre d\'aide), passez à l\'onglet "Données" et appuyez sur "Coller"',
+	downloadFormat: 'Format de téléchargement',
+	collection: 'Collection',
+	contributors: count => `${count} contributeurs`,
+	collectionSummary: (count, contributors) => `${count} ${count < 2 ? 'disposition' : 'dispositions'} dans cette collection, par ${contributors}`,
+	fileSource: 'Fichier source'
+};

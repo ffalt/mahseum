@@ -1,0 +1,31 @@
+export const en = {
+	language: 'Language',
+	searchPlaceholder: 'Search for name…',
+	allCollections: 'All collections',
+	allAuthors: 'All authors',
+	allTileCounts: 'All Tiles Count',
+	hideDuplicates: 'Hide duplicates',
+	layoutCount: (count: number) => `${count} ${count === 1 ? 'layout' : 'layouts'}`,
+	unknownAuthor: 'Unknown',
+	previousLayout: 'Previous layout',
+	nextLayout: 'Next layout',
+	name: 'Name',
+	by: 'By',
+	tiles: 'Tiles',
+	solvable: 'Solvable',
+	solvableYes: 'yes',
+	solvableNo: 'impossible',
+	play: 'Play with Mah',
+	playHint: 'opens this board in the public browser version of Mah.',
+	copy: 'Copy to clipboard',
+	copied: 'Copied!',
+	copyFailed: 'Copy failed',
+	copyHint: 'copies the board for use in the offline Mah apps, e.g. the Android app. Go to the app, click the app name (the help dialog), switch to the "Data" tab and press "Paste"',
+	downloadFormat: 'Download Format',
+	collection: 'Collection',
+	contributors: (count: number) => `${count} contributors`,
+	collectionSummary: (count: number, contributors: string) => `${count} ${count === 1 ? 'layout' : 'layouts'} in this collection, by ${contributors}`,
+	fileSource: 'File source'
+};
+
+export type Translation = typeof en;

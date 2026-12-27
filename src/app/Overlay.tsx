@@ -1,26 +1,28 @@
 import {Layout} from './type.ts';
 import {copyToClipboard, data_file_url, play, svg_file_url} from './helper.ts';
 import {COLLECTIONS} from './collections.ts';
+import {authorLabel, useTranslation} from './i18n/i18n.ts';
 import './Overlay.css';
 import {useCallback, useEffect, useRef, useState} from 'react';
 
 export function Overlay(props: { layout: Layout, requestClose: () => void, onPrev?: () => void, onNext?: () => void }) {
 	const btnRef = useRef<HTMLButtonElement>(null);
 	const {layout, requestClose, onPrev, onNext} = props;
+	const t = useTranslation();
 	const [formats, setFormats] = useState<Array<{ path: string, name: string }>>([]);
-	const [copyResult, setCopyResult] = useState<{ layout: Layout, label: string }>();
-	const copyLabel = copyResult?.layout === layout ? copyResult.label : 'Copy to clipboard';
+	const [copyResult, setCopyResult] = useState<{ layout: Layout, label: 'copied' | 'copyFailed' }>();
+	const copyLabel = t[copyResult?.layout === layout ? copyResult.label : 'copy'];
 	const collection = COLLECTIONS.get(layout.collection);
 	const contributors = collection && (collection.authors.length > 3
-		? `${collection.authors.length} contributors`
-		: collection.authors.join(', '));
+		? t.contributors(collection.authors.length)
+		: collection.authors.map(author => authorLabel(author, t)).join(', '));
 
 	const copy = async () => {
 		try {
 			await copyToClipboard(layout);
-			setCopyResult({layout, label: 'Copied!'});
+			setCopyResult({layout, label: 'copied'});
 		} catch {
-			setCopyResult({layout, label: 'Copy failed'});
+			setCopyResult({layout, label: 'copyFailed'});
 		}
 	};
 
@@ -75,7 +77,7 @@ export function Overlay(props: { layout: Layout, requestClose: () => void, onPre
 						e.stopPropagation();
 						onPrev();
 					}}
-					aria-label="Previous layout"
+					aria-label={t.previousLayout}
 				>
 					<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
 						<path fill="currentColor" d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"/>
@@ -90,39 +92,39 @@ export function Overlay(props: { layout: Layout, requestClose: () => void, onPre
 				<img src={svg_file_url(layout)} loading="lazy" alt={layout.name}/>
 				<div className="flex">
 					<div className="flex-1">
-						<small>Name</small>{layout.name}<br/>
-						<small>By</small>{layout.by || 'unknown'}<br/>
-						<small>Tiles</small>{layout.tiles}
-						<small>Solvable</small>{layout.solvable ? 'yes' : 'impossible'}
+						<small>{t.name}</small>{layout.name}<br/>
+						<small>{t.by}</small>{authorLabel(layout.by, t)}<br/>
+						<small>{t.tiles}</small>{layout.tiles}
+						<small>{t.solvable}</small>{layout.solvable ? t.solvableYes : t.solvableNo}
 					</div>
 					<div className="flex-2">
 						<button ref={btnRef} className="play" onClick={() => play(layout)}>
-							Play with Mah
+							{t.play}
 						</button>
 						<button className="copy" onClick={copy}>
 							<span aria-live="polite">{copyLabel}</span>
 						</button>
 						<p className="hint">
-							<b>Play with Mah</b> opens this board in the public browser version of Mah.
+							<b>{t.play}</b> {t.playHint}
 						</p>
 						<p className="hint">
-							<b>Copy to clipboard</b> copies the board for use in the offline Mah apps, e.g. the Android app. Go to the app, click the app name (the help dialog), switch to the "Data" tab and press "Paste"
+							<b>{t.copy}</b> {t.copyHint}
 						</p>
-						<small>Download Format</small>
+						<small>{t.downloadFormat}</small>
 						{formats.map(format => (
 							<a className="save" key={format.path} href={format.path} download>
 								{format.name}
 							</a>
 						))}
 						<div className="source">
-							<small>Collection</small>
+							<small>{t.collection}</small>
 							<a href={layout.site} target="_blank" rel="noopener">{layout.collection}</a>
-							{collection && (
+							{collection && contributors && (
 								<p className="collection-blurb">
-									{collection.count} layout{collection.count === 1 ? '' : 's'} in this collection, by {contributors}
+									{t.collectionSummary(collection.count, contributors)}
 								</p>
 							)}
-							<small>File source</small>
+							<small>{t.fileSource}</small>
 							<code>{layout.source}</code>
 						</div>
 					</div>
@@ -135,7 +137,7 @@ export function Overlay(props: { layout: Layout, requestClose: () => void, onPre
 						e.stopPropagation();
 						onNext();
 					}}
-					aria-label="Next layout"
+					aria-label={t.nextLayout}
 				>
 					<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
 						<path fill="currentColor" d="M8.59 16.59L13.17 12L8.59 7.41L10 6l6 6-6 6z"/>

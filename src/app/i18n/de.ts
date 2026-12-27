@@ -1,0 +1,31 @@
+import type {Translation} from './en.ts';
+
+export const de: Translation = {
+	language: 'Sprache',
+	searchPlaceholder: 'Nach Namen suchen…',
+	allCollections: 'Alle Sammlungen',
+	allAuthors: 'Alle Autoren',
+	allTileCounts: 'Alle Steinanzahlen',
+	hideDuplicates: 'Duplikate ausblenden',
+	layoutCount: count => `${count} ${count === 1 ? 'Layout' : 'Layouts'}`,
+	unknownAuthor: 'Unbekannt',
+	previousLayout: 'Vorheriges Layout',
+	nextLayout: 'Nächstes Layout',
+	name: 'Name',
+	by: 'Von',
+	tiles: 'Steine',
+	solvable: 'Lösbar',
+	solvableYes: 'ja',
+	solvableNo: 'unmöglich',
+	play: 'Mit Mah spielen',
+	playHint: 'öffnet dieses Spielbrett in der öffentlichen Browser-Version von Mah.',
+	copy: 'In die Zwischenablage kopieren',
+	copied: 'Kopiert!',
+	copyFailed: 'Kopieren fehlgeschlagen',
+	copyHint: 'kopiert das Spielbrett zur Verwendung in den Offline-Apps von Mah, z. B. der Android-App. Öffne die App, klicke auf den App-Namen (der Hilfe-Dialog), wechsle zum Tab "Daten" und drücke "Einfügen"',
+	downloadFormat: 'Download-Format',
+	collection: 'Sammlung',
+	contributors: count => `${count} Mitwirkenden`,
+	collectionSummary: (count, contributors) => `${count} ${count === 1 ? 'Layout' : 'Layouts'} in dieser Sammlung, von ${contributors}`,
+	fileSource: 'Dateiquelle'
+};

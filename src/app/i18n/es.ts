@@ -1,0 +1,31 @@
+import type {Translation} from './en.ts';
+
+export const es: Translation = {
+	language: 'Idioma',
+	searchPlaceholder: 'Buscar por nombre…',
+	allCollections: 'Todas las colecciones',
+	allAuthors: 'Todos los autores',
+	allTileCounts: 'Cualquier número de fichas',
+	hideDuplicates: 'Ocultar duplicados',
+	layoutCount: count => `${count} ${count === 1 ? 'diseño' : 'diseños'}`,
+	unknownAuthor: 'Desconocido',
+	previousLayout: 'Diseño anterior',
+	nextLayout: 'Diseño siguiente',
+	name: 'Nombre',
+	by: 'Por',
+	tiles: 'Fichas',
+	solvable: 'Resoluble',
+	solvableYes: 'sí',
+	solvableNo: 'imposible',
+	play: 'Jugar con Mah',
+	playHint: 'abre este tablero en la versión pública de Mah para navegador.',
+	copy: 'Copiar al portapapeles',
+	copied: '¡Copiado!',
+	copyFailed: 'Error al copiar',
+	copyHint: 'copia el tablero para usarlo en las aplicaciones de Mah sin conexión, p. ej. la aplicación de Android. Abre la aplicación, haz clic en su nombre (el diálogo de ayuda), ve a la pestaña "Datos" y pulsa "Pegar"',
+	downloadFormat: 'Formato de descarga',
+	collection: 'Colección',
+	contributors: count => `${count} colaboradores`,
+	collectionSummary: (count, contributors) => `${count} ${count === 1 ? 'diseño' : 'diseños'} en esta colección, por ${contributors}`,
+	fileSource: 'Archivo de origen'
+};

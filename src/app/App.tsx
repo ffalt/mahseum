@@ -3,6 +3,7 @@ import {data} from './data.ts';
 import {Layout} from './type.ts';
 import {Overlay} from './Overlay.tsx';
 import {Item} from './Item.tsx';
+import {authorLabel, initialLanguage, type Language, LANGUAGES, storeLanguage, TranslationContext, TRANSLATIONS} from './i18n/i18n.ts';
 import './App.css';
 
 const COLLECTIONS: Array<[string, number]> = data
@@ -32,6 +33,8 @@ function layoutKey(layout: Layout): string {
 const urlParams = new URLSearchParams(window.location.search);
 
 function App() {
+	const [language, setLanguage] = useState<Language>(initialLanguage);
+	const t = TRANSLATIONS[language];
 	const [opened, setOpened] = useState<Layout | undefined>(() => {
 		const key = urlParams.get('layout');
 		return key ? layouts.find(layout => layoutKey(layout) === key) : undefined;
@@ -57,6 +60,10 @@ function App() {
 	const openedIndex = opened ? filtered.findIndex(layout => layoutKey(layout) === layoutKey(opened)) : -1;
 	const onPrev = openedIndex > 0 ? () => setOpened(filtered[openedIndex - 1]) : undefined;
 	const onNext = openedIndex >= 0 && openedIndex < filtered.length - 1 ? () => setOpened(filtered[openedIndex + 1]) : undefined;
+
+	useEffect(() => {
+		document.documentElement.lang = language;
+	}, [language]);
 
 	useEffect(() => {
 		let list = layouts;
@@ -99,86 +106,103 @@ function App() {
 	}, [filterText, filterCollection, filterAuthor, filterCount, dedupe, opened])
 
 	return (
-		<div className={geocities ? 'geocities' : undefined}>
-			<header>
-				<div className="header-content">
-					<div
-						className="title"
-						onClick={() => setGeocitiesOn(on => !on)}
-						onMouseEnter={() => setGeocitiesHover(true)}
-						onMouseLeave={() => setGeocitiesHover(false)}
-					>
-						<i className="waving"></i> <span>Mahjong Solitaire Layout Museum</span> <i className="waving"></i>
+		<TranslationContext value={t}>
+			<div className={geocities ? 'geocities' : undefined}>
+				<header>
+					<div className="header-content">
+						<div
+							className="title"
+							onClick={() => setGeocitiesOn(on => !on)}
+							onMouseEnter={() => setGeocitiesHover(true)}
+							onMouseLeave={() => setGeocitiesHover(false)}
+						>
+							<i className="waving"></i> <span>Mahjong Solitaire Layout Museum</span> <i className="waving"></i>
+						</div>
+						{geocities && (
+							<div className="geocities-marquee">
+								<span>🚧 UNDER CONSTRUCTION 🚧 BEST VIEWED IN NETSCAPE NAVIGATOR AT 800x600 🚧 YOU ARE VISITOR #{visitorNumber} 🚧 SIGN MY GUESTBOOK 🚧</span>
+							</div>
+						)}
+						<div className="header-filters">
+							<div className="filter-field filter-search">
+								<svg className="filter-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+									<path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5A4.5 4.5 0 0 1 9.5 14"/>
+								</svg>
+								<input type="text" placeholder={t.searchPlaceholder} defaultValue={filterText ?? ''} onChange={e => setFilterText(e.target.value.toLowerCase())}/>
+							</div>
+							<div className="filter-field">
+								<select defaultValue={filterCollection ?? ''} onChange={e => setFilterCollection(e.target.value)}>
+									<option value="">{t.allCollections}</option>
+									{COLLECTIONS.map((entry => (
+										<option key={entry[0]} value={entry[0]}>{entry[0]} ({entry[1]})</option>
+									)))}
+								</select>
+							</div>
+							<div className="filter-field">
+								<select defaultValue={filterAuthor ?? ''} onChange={e => setFilterAuthor(e.target.value)}>
+									<option value="">{t.allAuthors}</option>
+									{AUTHORS.map((entry => (
+										<option key={entry[0]} value={entry[0]}>{authorLabel(entry[0], t)} ({entry[1]})</option>
+									)))}
+								</select>
+							</div>
+							<div className="filter-field">
+								<select defaultValue={filterCount ?? ''} onChange={e => setFilterCount(e.target.value)}>
+									<option value="">{t.allTileCounts}</option>
+									{TILES_COUNT.map(entry => (
+										<option key={entry[0]} value={entry[0]}>{entry[0]} ({entry[1]})</option>
+									))}
+								</select>
+							</div>
+							<label className="filter-toggle">
+								<input type="checkbox" checked={dedupe} onChange={e => setDedupe(e.target.checked)}/>
+								<span className="filter-toggle-track"><span className="filter-toggle-thumb"></span></span>
+								<span className="filter-toggle-label">{t.hideDuplicates}</span>
+							</label>
+							<div className="filter-count">
+								{t.layoutCount(filtered.length)}
+							</div>
+							<div className="filter-field filter-language">
+								<select
+									aria-label={t.language}
+									value={language}
+									onChange={e => {
+										const selected = e.target.value as Language;
+										setLanguage(selected);
+										storeLanguage(selected);
+									}}
+								>
+									{LANGUAGES.map(([code, label]) => (
+										<option key={code} value={code} lang={code}>{label}</option>
+									))}
+								</select>
+							</div>
+						</div>
+						{geocities && (
+							<div className="geocities-badges">
+								<span className="badge">🖥️ BEST VIEWED IN NETSCAPE</span>
+								<span className="badge">🐹 HAMSTER-POWERED SERVER</span>
+								<span className="badge">🔥 100% ORGANIC HTML</span>
+							</div>
+						)}
 					</div>
-					{geocities && (
-						<div className="geocities-marquee">
-							<span>🚧 UNDER CONSTRUCTION 🚧 BEST VIEWED IN NETSCAPE NAVIGATOR AT 800x600 🚧 YOU ARE VISITOR #{visitorNumber} 🚧 SIGN MY GUESTBOOK 🚧</span>
-						</div>
-					)}
-					<div className="header-filters">
-						<div className="filter-field filter-search">
-							<svg className="filter-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-								<path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5A4.5 4.5 0 0 1 9.5 14"/>
-							</svg>
-							<input type="text" placeholder="Search for name…" defaultValue={filterText ?? ''} onChange={e => setFilterText(e.target.value.toLowerCase())}/>
-						</div>
-						<div className="filter-field">
-							<select defaultValue={filterCollection ?? ''} onChange={e => setFilterCollection(e.target.value)}>
-								<option value="">All collections</option>
-								{COLLECTIONS.map((entry => (
-									<option key={entry[0]} value={entry[0]}>{entry[0]} ({entry[1]})</option>
-								)))}
-							</select>
-						</div>
-						<div className="filter-field">
-							<select defaultValue={filterAuthor ?? ''} onChange={e => setFilterAuthor(e.target.value)}>
-								<option value="">All authors</option>
-								{AUTHORS.map((entry => (
-									<option key={entry[0]} value={entry[0]}>{entry[0]} ({entry[1]})</option>
-								)))}
-							</select>
-						</div>
-						<div className="filter-field">
-							<select defaultValue={filterCount ?? ''} onChange={e => setFilterCount(e.target.value)}>
-								<option value="">All Tiles Count</option>
-								{TILES_COUNT.map(entry => (
-									<option key={entry[0]} value={entry[0]}>{entry[0]} ({entry[1]})</option>
-								))}
-							</select>
-						</div>
-						<label className="filter-toggle">
-							<input type="checkbox" checked={dedupe} onChange={e => setDedupe(e.target.checked)}/>
-							<span className="filter-toggle-track"><span className="filter-toggle-thumb"></span></span>
-							<span className="filter-toggle-label">Hide duplicates</span>
-						</label>
-						<div className="filter-count">
-							{filtered.length} layouts
-						</div>
+				</header>
+				<div className="main">
+					<div className="layouts">
+						{filtered.map((layout: Layout) => (
+							<Item
+								key={`${layout.path}/${layout.filename}`}
+								layout={layout}
+								onOpen={() => setOpened(layout)}
+								showCollection={!filterCollection}
+								showAuthor={!filterAuthor}
+							></Item>
+						))}
 					</div>
-					{geocities && (
-						<div className="geocities-badges">
-							<span className="badge">🖥️ BEST VIEWED IN NETSCAPE</span>
-							<span className="badge">🐹 HAMSTER-POWERED SERVER</span>
-							<span className="badge">🔥 100% ORGANIC HTML</span>
-						</div>
-					)}
 				</div>
-			</header>
-			<div className="main">
-				<div className="layouts">
-					{filtered.map((layout: Layout) => (
-						<Item
-							key={`${layout.path}/${layout.filename}`}
-							layout={layout}
-							onOpen={() => setOpened(layout)}
-							showCollection={!filterCollection}
-							showAuthor={!filterAuthor}
-						></Item>
-					))}
-				</div>
+				{opened && <Overlay layout={opened} requestClose={() => setOpened(undefined)} onPrev={onPrev} onNext={onNext}/>}
 			</div>
-			{opened && <Overlay layout={opened} requestClose={() => setOpened(undefined)} onPrev={onPrev} onNext={onNext}/>}
-		</div>
+		</TranslationContext>
 	);
 }
 

@@ -65,6 +65,11 @@ header {
 	min-width: 220px;
 }
 
+.filter-field.filter-language {
+	flex: 0 0 auto;
+	min-width: 0;
+}
+
 .filter-field .filter-icon {
 	flex: 0 0 auto;
 	opacity: 0.6;
@@ -90,7 +95,8 @@ header {
 }
 
 .filter-field select option {
-	color: #000;
+	color: #fff;
+	background-color: #1c1c1c;
 }
 
 .filter-toggle {
