@@ -8,8 +8,8 @@ export function data_file_url(layout: Layout, format: LayoutFormat): string {
 	return `./boards/${layout.path}/${layout.filename}.${format}`;
 }
 
-export function play(layout: Layout) {
-	const data = {
+function mahJSON(layout: Layout): string {
+	return JSON.stringify({
 		mah: '1.0',
 		boards: [
 			{
@@ -20,7 +20,14 @@ export function play(layout: Layout) {
 				map: JSON.parse(layout.data)
 			}
 		]
-	};
-	const url = `https://ffalt.github.io/mah/?mah=${encodeURIComponent(btoa(JSON.stringify(data)))}`;
+	});
+}
+
+export async function copyToClipboard(layout: Layout): Promise<void> {
+	return navigator.clipboard.writeText(mahJSON(layout));
+}
+
+export function play(layout: Layout) {
+	const url = `https://ffalt.github.io/mah/?mah=${encodeURIComponent(btoa(mahJSON(layout)))}`;
 	window.open(url, '_blank', 'noopener');
 }

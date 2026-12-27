@@ -1,5 +1,5 @@
 import {Layout} from './type.ts';
-import {data_file_url, play, svg_file_url} from './helper.ts';
+import {copyToClipboard, data_file_url, play, svg_file_url} from './helper.ts';
 import {COLLECTIONS} from './collections.ts';
 import './Overlay.css';
 import {useCallback, useEffect, useRef, useState} from 'react';
@@ -8,10 +8,21 @@ export function Overlay(props: { layout: Layout, requestClose: () => void, onPre
 	const btnRef = useRef<HTMLButtonElement>(null);
 	const {layout, requestClose, onPrev, onNext} = props;
 	const [formats, setFormats] = useState<Array<{ path: string, name: string }>>([]);
+	const [copyResult, setCopyResult] = useState<{ layout: Layout, label: string }>();
+	const copyLabel = copyResult?.layout === layout ? copyResult.label : 'Copy to clipboard';
 	const collection = COLLECTIONS.get(layout.collection);
 	const contributors = collection && (collection.authors.length > 3
 		? `${collection.authors.length} contributors`
 		: collection.authors.join(', '));
+
+	const copy = async () => {
+		try {
+			await copyToClipboard(layout);
+			setCopyResult({layout, label: 'Copied!'});
+		} catch {
+			setCopyResult({layout, label: 'Copy failed'});
+		}
+	};
 
 	const keyFunction = useCallback((event: { key: string; }) => {
 		if (event.key === 'Escape') {
@@ -39,6 +50,15 @@ export function Overlay(props: { layout: Layout, requestClose: () => void, onPre
 			document.removeEventListener('keydown', keyFunction, false);
 		};
 	}, [keyFunction]);
+
+	useEffect(() => {
+		const resetCopyResult = () => setCopyResult(undefined);
+		window.addEventListener('focus', resetCopyResult);
+
+		return () => {
+			window.removeEventListener('focus', resetCopyResult);
+		};
+	}, []);
 
 	useEffect(() => {
 		if (btnRef.current) {
@@ -79,6 +99,15 @@ export function Overlay(props: { layout: Layout, requestClose: () => void, onPre
 						<button ref={btnRef} className="play" onClick={() => play(layout)}>
 							Play with Mah
 						</button>
+						<button className="copy" onClick={copy}>
+							<span aria-live="polite">{copyLabel}</span>
+						</button>
+						<p className="hint">
+							<b>Play with Mah</b> opens this board in the public browser version of Mah.
+						</p>
+						<p className="hint">
+							<b>Copy to clipboard</b> copies the board for use in the offline Mah apps, e.g. the Android app. Go to the app, click the app name (the help dialog), switch to the "Data" tab and press "Paste"
+						</p>
 						<small>Download Format</small>
 						{formats.map(format => (
 							<a className="save" key={format.path} href={format.path} download>
