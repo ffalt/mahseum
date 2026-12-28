@@ -1,6 +1,7 @@
 import eslint from "@eslint/js";
 import ts from "typescript-eslint";
 import globals from "globals";
+import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 
 export default ts.config(
@@ -19,7 +20,7 @@ export default ts.config(
 			sourceType: "script",
 			globals: globals.browser,
 			parserOptions: {
-				project: ["tsconfig.json"],
+				project: ["tsconfig.json", "tsconfig.test.json"],
 				createDefaultProgram: true
 			}
 		},
@@ -27,6 +28,7 @@ export default ts.config(
 			eslint.configs.recommended,
 			...ts.configs.recommended,
 			...ts.configs.stylistic,
+			reactHooks.configs.flat.recommended,
 			reactRefresh.configs.recommended
 		],
 		rules: {

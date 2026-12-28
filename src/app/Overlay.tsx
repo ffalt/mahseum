@@ -1,15 +1,22 @@
-import {Layout} from './type.ts';
+import type {Layout, LayoutFormat} from './type.ts';
 import {copyToClipboard, data_file_url, play, svg_file_url} from './helper.ts';
 import {COLLECTIONS} from './collections.ts';
 import {authorLabel, useTranslation} from './i18n/i18n.ts';
 import './Overlay.css';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
+
+const DOWNLOADS: Array<{ format: LayoutFormat, name: string }> = [
+	{format: 'lay', name: 'Kyodai'},
+	{format: 'layout', name: 'Kmahjongg'},
+	{format: 'mah', name: 'Mah'},
+	{format: 'svg', name: 'SVG'}
+];
 
 export function Overlay(props: { layout: Layout, requestClose: () => void, onPrev?: () => void, onNext?: () => void }) {
+	const dialogRef = useRef<HTMLDialogElement>(null);
 	const btnRef = useRef<HTMLButtonElement>(null);
 	const {layout, requestClose, onPrev, onNext} = props;
 	const t = useTranslation();
-	const [formats, setFormats] = useState<Array<{ path: string, name: string }>>([]);
 	const [copyResult, setCopyResult] = useState<{ layout: Layout, label: 'copied' | 'copyFailed' }>();
 	const copyLabel = t[copyResult?.layout === layout ? copyResult.label : 'copy'];
 	const collection = COLLECTIONS.get(layout.collection);
@@ -27,23 +34,12 @@ export function Overlay(props: { layout: Layout, requestClose: () => void, onPre
 	};
 
 	const keyFunction = useCallback((event: { key: string; }) => {
-		if (event.key === 'Escape') {
-			requestClose();
-		} else if (event.key === 'ArrowLeft' && onPrev) {
+		if (event.key === 'ArrowLeft' && onPrev) {
 			onPrev();
 		} else if (event.key === 'ArrowRight' && onNext) {
 			onNext();
 		}
-	}, [requestClose, onPrev, onNext]);
-
-	useEffect(() => {
-		setFormats([
-			{path: data_file_url(layout, 'lay'), name: 'Kyodai'},
-			{path: data_file_url(layout, 'layout'), name: 'Kmahjongg'},
-			{path: data_file_url(layout, 'mah'), name: 'Mah'},
-			{path: svg_file_url(layout), name: 'SVG'}
-		]);
-	}, [layout]);
+	}, [onPrev, onNext]);
 
 	useEffect(() => {
 		document.addEventListener('keydown', keyFunction, false);
@@ -62,14 +58,26 @@ export function Overlay(props: { layout: Layout, requestClose: () => void, onPre
 		};
 	}, []);
 
-	useEffect(() => {
-		if (btnRef.current) {
-			btnRef.current.focus();
-		}
+	useLayoutEffect(() => {
+		const dialog = dialogRef.current;
+		dialog?.showModal();
+		btnRef.current?.focus();
+
+		return () => {
+			dialog?.close();
+		};
 	}, []);
 
+	const closeDialog = () => dialogRef.current?.close();
+
+	const onDialogClosed = () => {
+		if (dialogRef.current?.open === false) {
+			requestClose();
+		}
+	};
+
 	return (
-		<div className="overlay-content-wrapper" onClick={() => requestClose()}>
+		<dialog ref={dialogRef} className="overlay-content-wrapper" aria-label={layout.name} onClick={closeDialog} onClose={onDialogClosed}>
 			{onPrev && (
 				<button
 					className="overlay-arrow overlay-arrow-prev"
@@ -88,7 +96,7 @@ export function Overlay(props: { layout: Layout, requestClose: () => void, onPre
 				className="overlay-content"
 				onMouseDown={e => e.stopPropagation()}
 				onClick={e => e.stopPropagation()}>
-				<button className="overlay-close" onClick={() => requestClose()}>X</button>
+				<button className="overlay-close" aria-label={t.close} onClick={closeDialog}>X</button>
 				<img src={svg_file_url(layout)} loading="lazy" alt={layout.name}/>
 				<div className="flex">
 					<div className="flex-1">
@@ -111,9 +119,9 @@ export function Overlay(props: { layout: Layout, requestClose: () => void, onPre
 							<b>{t.copy}</b> {t.copyHint}
 						</p>
 						<small>{t.downloadFormat}</small>
-						{formats.map(format => (
-							<a className="save" key={format.path} href={format.path} download>
-								{format.name}
+						{DOWNLOADS.map(({format, name}) => (
+							<a className="save" key={format} href={data_file_url(layout, format)} download>
+								{name}
 							</a>
 						))}
 						<div className="source">
@@ -144,6 +152,6 @@ export function Overlay(props: { layout: Layout, requestClose: () => void, onPre
 					</svg>
 				</button>
 			)}
-		</div>
+		</dialog>
 	);
 }

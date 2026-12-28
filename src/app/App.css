@@ -60,6 +60,11 @@ header {
 	background-color: rgba(255, 255, 255, 0.09);
 }
 
+.filter-field:has(:focus-visible) {
+	outline: 2px solid var(--link-color);
+	outline-offset: 2px;
+}
+
 .filter-field.filter-search {
 	flex: 2;
 	min-width: 220px;
@@ -375,3 +380,16 @@ header {
 	text-shadow: 1px 1px #fff;
 }
 
+@media (prefers-reduced-motion: reduce) {
+	.header-content .title:hover .waving, .geocities, .geocities header, .geocities .header-content .title span, .geocities .waving, .geocities-marquee span {
+		animation: none;
+	}
+
+	.geocities-marquee {
+		white-space: normal;
+	}
+
+	.geocities-marquee span {
+		padding-left: 0;
+	}
+}

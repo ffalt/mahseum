@@ -2,13 +2,16 @@ import type {Translation} from './en.ts';
 
 export const de: Translation = {
 	language: 'Sprache',
+	search: 'Suche',
 	searchPlaceholder: 'Nach Namen suchen…',
 	allCollections: 'Alle Sammlungen',
 	allAuthors: 'Alle Autoren',
 	allTileCounts: 'Alle Steinanzahlen',
 	hideDuplicates: 'Duplikate ausblenden',
 	layoutCount: count => `${count} ${count === 1 ? 'Layout' : 'Layouts'}`,
+	author: 'Autor',
 	unknownAuthor: 'Unbekannt',
+	close: 'Schließen',
 	previousLayout: 'Vorheriges Layout',
 	nextLayout: 'Nächstes Layout',
 	name: 'Name',

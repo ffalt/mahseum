@@ -10,7 +10,6 @@ export interface Layout {
 	filename: string;
 	path: string;
 	collection: string;
-	selected: boolean;
 }
 
 export type LayoutFormat = 'svg' | 'mah' | 'lay' | 'layout';

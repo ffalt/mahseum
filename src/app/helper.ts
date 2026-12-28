@@ -1,4 +1,4 @@
-import { Layout, LayoutFormat } from './type.ts';
+import type { Layout, LayoutFormat } from './type.ts';
 
 export function svg_file_url(layout: Layout): string {
 	return data_file_url(layout, 'svg');
